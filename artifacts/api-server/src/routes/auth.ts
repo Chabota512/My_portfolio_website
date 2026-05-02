@@ -32,37 +32,6 @@ router.get("/auth/user", (req: Request, res: Response) => {
   );
 });
 
-router.get("/auth/setup-required", async (_req: Request, res: Response) => {
-  const [admin] = await db.select().from(usersTable).limit(1);
-  res.json({ setupRequired: !admin });
-});
-
-router.post("/auth/setup", async (req: Request, res: Response) => {
-  const [existing] = await db.select().from(usersTable).limit(1);
-  if (existing) {
-    res.status(403).json({ error: "Admin account already exists" });
-    return;
-  }
-
-  const { email, password } = req.body as { email?: string; password?: string };
-  if (!email || !password || password.length < 8) {
-    res
-      .status(400)
-      .json({ error: "Email and password (min 8 characters) are required" });
-    return;
-  }
-
-  const passwordHash = await hashPassword(password);
-  const [user] = await db
-    .insert(usersTable)
-    .values({ email, passwordHash })
-    .returning();
-
-  const sid = await createSession({ user: { id: user.id, email: user.email! } });
-  setSessionCookie(res, sid);
-  res.json({ user: { id: user.id, email: user.email } });
-});
-
 router.post("/auth/login", async (req: Request, res: Response) => {
   const { email, password } = req.body as { email?: string; password?: string };
   if (!email || !password) {
