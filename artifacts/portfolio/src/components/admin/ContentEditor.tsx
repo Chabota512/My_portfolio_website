@@ -1,65 +1,487 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Save, FileJson } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Loader2, Save, Plus, Trash2, ChevronDown, ChevronUp, Sparkles, Check, X,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const SECTIONS = [
-  "hero",
-  "whatIDo",
-  "featuredProjects",
-  "explorations",
-  "skills",
-  "achievements",
-  "about",
-  "contact"
-];
+/* ─── Field schema types ──────────────────────────────────────────────────── */
+type FieldType = "text" | "textarea" | "tags";
+interface FieldDef { key: string; label: string; type: FieldType }
 
+const ARRAY_SCHEMAS: Record<string, FieldDef[]> = {
+  whatIDo: [
+    { key: "title",       label: "Title",                         type: "text"     },
+    { key: "description", label: "Description",                   type: "textarea" },
+    { key: "tools",       label: "Tools (comma-separated)",       type: "tags"     },
+    { key: "icon",        label: "Icon name (e.g. Cpu, Code…)",   type: "text"     },
+  ],
+  featuredProjects: [
+    { key: "title",    label: "Title",                            type: "text"     },
+    { key: "category", label: "Category",                         type: "text"     },
+    { key: "summary",  label: "Summary",                          type: "textarea" },
+    { key: "problem",  label: "Problem",                          type: "textarea" },
+    { key: "approach", label: "Approach",                         type: "textarea" },
+    { key: "tools",    label: "Tools (comma-separated)",          type: "tags"     },
+    { key: "results",  label: "Results",                          type: "textarea" },
+  ],
+  explorations: [
+    { key: "title",       label: "Title",                         type: "text"     },
+    { key: "description", label: "Description",                   type: "textarea" },
+    { key: "tags",        label: "Tags (comma-separated)",        type: "tags"     },
+  ],
+  skills: [
+    { key: "category", label: "Category",                         type: "text"     },
+    { key: "items",    label: "Skills (comma-separated)",         type: "tags"     },
+  ],
+  achievements: [
+    { key: "year",        label: "Year",                          type: "text"     },
+    { key: "title",       label: "Title",                         type: "text"     },
+    { key: "description", label: "Description",                   type: "textarea" },
+  ],
+};
+
+const OBJECT_FIELDS: Record<string, FieldDef[]> = {
+  hero: [
+    { key: "name",     label: "Name",     type: "text"     },
+    { key: "headline", label: "Headline", type: "text"     },
+    { key: "subtext",  label: "Subtext",  type: "textarea" },
+  ],
+  about: [
+    { key: "text", label: "About text", type: "textarea" },
+  ],
+  contact: [
+    { key: "email",    label: "Email",        type: "text"     },
+    { key: "phone",    label: "Phone",        type: "text"     },
+    { key: "whatsapp", label: "WhatsApp",     type: "text"     },
+    { key: "linkedin", label: "LinkedIn URL", type: "text"     },
+    { key: "github",   label: "GitHub URL",   type: "text"     },
+    { key: "location", label: "Location",     type: "text"     },
+    { key: "message",  label: "Tagline",      type: "textarea" },
+  ],
+};
+
+const SECTIONS = ["hero", "whatIDo", "featuredProjects", "explorations", "skills", "achievements", "about", "contact"];
+
+/* ─── Helpers ─────────────────────────────────────────────────────────────── */
+function tagsToString(val: unknown): string {
+  if (Array.isArray(val)) return val.join(", ");
+  return String(val ?? "");
+}
+function stringToTags(val: string): string[] {
+  return val.split(",").map((s) => s.trim()).filter(Boolean);
+}
+function emptyItem(schema: FieldDef[]): Record<string, unknown> {
+  const obj: Record<string, unknown> = { id: `item-${Date.now()}` };
+  for (const f of schema) {
+    obj[f.key] = f.type === "tags" ? [] : "";
+  }
+  return obj;
+}
+function itemTitle(item: Record<string, unknown>): string {
+  return (item.title ?? item.category ?? item.name ?? "New item") as string;
+}
+
+/* ─── AI edit panel ───────────────────────────────────────────────────────── */
+function AIEditPanel({
+  section, currentData, onApply,
+}: {
+  section: string;
+  currentData: unknown;
+  onApply: (newData: unknown) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [instruction, setInstruction] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [preview, setPreview] = useState<unknown | null>(null);
+  const [error, setError] = useState("");
+  const { toast } = useToast();
+
+  const handleGenerate = async () => {
+    if (!instruction.trim()) return;
+    setLoading(true);
+    setPreview(null);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/ai-content-edit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ section, currentData, instruction }),
+      });
+      if (!res.ok) {
+        const e = (await res.json()) as { error: string };
+        throw new Error(e.error);
+      }
+      const { data } = (await res.json()) as { data: unknown };
+      setPreview(data);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "AI edit failed";
+      setError(msg);
+      toast({ title: "AI error", description: msg, variant: "destructive" });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleApply = () => {
+    if (preview !== null) {
+      onApply(preview);
+      setPreview(null);
+      setInstruction("");
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div className="mb-6 border border-primary/20 rounded-lg bg-primary/5 overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center gap-2 px-4 py-3 text-sm font-medium text-primary hover:bg-primary/10 transition-colors"
+      >
+        <Sparkles className="h-4 w-4" />
+        <span>AI Edit — describe what you want to change</span>
+        {open ? <ChevronUp className="h-4 w-4 ml-auto" /> : <ChevronDown className="h-4 w-4 ml-auto" />}
+      </button>
+
+      {open && (
+        <div className="px-4 pb-4 space-y-3 border-t border-primary/20">
+          <Textarea
+            placeholder={`e.g. "Add a new project called Smart Home Controller about Arduino-based home automation" or "Update the Motorized Gyroscope summary to mention it won a department award"`}
+            value={instruction}
+            onChange={(e) => setInstruction(e.target.value)}
+            className="mt-3 min-h-[80px] text-sm bg-background"
+          />
+          {error && (
+            <p className="text-xs text-red-500 font-mono bg-red-500/10 border border-red-500/20 rounded px-3 py-2">
+              {error}
+            </p>
+          )}
+          {preview !== null && (
+            <div className="space-y-2">
+              <p className="text-xs font-mono text-muted-foreground">AI preview — looks good?</p>
+              <pre className="text-xs font-mono bg-secondary/60 rounded p-3 max-h-40 overflow-auto whitespace-pre-wrap">
+                {JSON.stringify(preview, null, 2)}
+              </pre>
+              <div className="flex gap-2">
+                <Button size="sm" onClick={handleApply} className="gap-1.5">
+                  <Check className="h-3.5 w-3.5" /> Apply
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setPreview(null)} className="gap-1.5">
+                  <X className="h-3.5 w-3.5" /> Discard
+                </Button>
+              </div>
+            </div>
+          )}
+          {preview === null && (
+            <Button size="sm" onClick={handleGenerate} disabled={loading || !instruction.trim()} className="gap-1.5">
+              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+              {loading ? "Thinking…" : "Generate"}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── Tag / comma-list input ──────────────────────────────────────────────── */
+function TagsInput({
+  value, onChange, placeholder,
+}: { value: string[]; onChange: (v: string[]) => void; placeholder?: string }) {
+  const [raw, setRaw] = useState(value.join(", "));
+
+  const handleBlur = () => onChange(stringToTags(raw));
+
+  return (
+    <Input
+      value={raw}
+      onChange={(e) => setRaw(e.target.value)}
+      onBlur={handleBlur}
+      placeholder={placeholder ?? "item1, item2, item3"}
+      className="font-mono text-sm"
+    />
+  );
+}
+
+/* ─── Single item card (for arrays) ──────────────────────────────────────── */
+function ItemCard({
+  item, schema, onUpdate, onDelete, defaultOpen,
+}: {
+  item: Record<string, unknown>;
+  schema: FieldDef[];
+  onUpdate: (updated: Record<string, unknown>) => void;
+  onDelete: () => void;
+  defaultOpen?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(defaultOpen ?? false);
+  const [draft, setDraft] = useState<Record<string, unknown>>({ ...item });
+
+  const setField = (key: string, val: unknown) => setDraft((d) => ({ ...d, [key]: val }));
+
+  const handleSave = () => {
+    onUpdate(draft);
+    setExpanded(false);
+  };
+
+  return (
+    <div className="border border-border rounded-lg bg-background overflow-hidden">
+      <div className="flex items-center gap-3 px-4 py-3">
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="flex-1 text-left text-sm font-medium text-foreground hover:text-primary transition-colors truncate"
+        >
+          {itemTitle(draft) || "Untitled"}
+        </button>
+        <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="p-1.5 rounded text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            className="p-1.5 rounded text-muted-foreground hover:text-red-500 transition-colors"
+          >
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+
+      {expanded && (
+        <div className="border-t border-border px-4 pb-4 pt-3 space-y-4 bg-secondary/20">
+          {schema.map((field) => (
+            <div key={field.key} className="space-y-1.5">
+              <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+                {field.label}
+              </Label>
+              {field.type === "textarea" ? (
+                <Textarea
+                  value={String(draft[field.key] ?? "")}
+                  onChange={(e) => setField(field.key, e.target.value)}
+                  className="min-h-[80px] text-sm resize-y"
+                />
+              ) : field.type === "tags" ? (
+                <TagsInput
+                  value={Array.isArray(draft[field.key]) ? (draft[field.key] as string[]) : []}
+                  onChange={(v) => setField(field.key, v)}
+                />
+              ) : (
+                <Input
+                  value={String(draft[field.key] ?? "")}
+                  onChange={(e) => setField(field.key, e.target.value)}
+                  className="text-sm"
+                />
+              )}
+            </div>
+          ))}
+          <Button size="sm" onClick={handleSave} className="gap-1.5 mt-2">
+            <Check className="h-3.5 w-3.5" /> Done
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ─── Array section editor ────────────────────────────────────────────────── */
+function ArraySectionEditor({
+  section, items, onChange,
+}: {
+  section: string;
+  items: Record<string, unknown>[];
+  onChange: (items: Record<string, unknown>[]) => void;
+}) {
+  const schema = ARRAY_SCHEMAS[section] ?? [];
+
+  const updateItem = (idx: number, updated: Record<string, unknown>) => {
+    const next = [...items];
+    next[idx] = updated;
+    onChange(next);
+  };
+
+  const deleteItem = (idx: number) => {
+    onChange(items.filter((_, i) => i !== idx));
+  };
+
+  const addItem = () => {
+    onChange([...items, emptyItem(schema)]);
+  };
+
+  return (
+    <div className="space-y-3">
+      {items.map((item, idx) => (
+        <ItemCard
+          key={(item.id as string) ?? idx}
+          item={item}
+          schema={schema}
+          onUpdate={(updated) => updateItem(idx, updated)}
+          onDelete={() => deleteItem(idx)}
+        />
+      ))}
+      <Button type="button" variant="outline" size="sm" onClick={addItem} className="gap-1.5 w-full">
+        <Plus className="h-4 w-4" /> Add Item
+      </Button>
+    </div>
+  );
+}
+
+/* ─── Object section editor ───────────────────────────────────────────────── */
+function ObjectSectionEditor({
+  section, data, onChange,
+}: {
+  section: string;
+  data: Record<string, unknown>;
+  onChange: (data: Record<string, unknown>) => void;
+}) {
+  const fields = OBJECT_FIELDS[section] ?? [];
+  const knownKeys = new Set(fields.map((f) => f.key));
+
+  return (
+    <div className="space-y-5">
+      {fields.map((field) => (
+        <div key={field.key} className="space-y-1.5">
+          <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+            {field.label}
+          </Label>
+          {field.type === "textarea" ? (
+            <Textarea
+              value={String(data[field.key] ?? "")}
+              onChange={(e) => onChange({ ...data, [field.key]: e.target.value })}
+              className="min-h-[120px] text-sm resize-y"
+            />
+          ) : (
+            <Input
+              value={String(data[field.key] ?? "")}
+              onChange={(e) => onChange({ ...data, [field.key]: e.target.value })}
+              className="text-sm"
+            />
+          )}
+        </div>
+      ))}
+
+      {/* Remaining fields not in schema — show as simple inputs */}
+      {Object.entries(data)
+        .filter(([k]) => !knownKeys.has(k))
+        .map(([key, val]) =>
+          typeof val === "string" ? (
+            <div key={key} className="space-y-1.5">
+              <Label className="text-xs font-mono text-muted-foreground uppercase tracking-wider">
+                {key}
+              </Label>
+              <Input
+                value={val}
+                onChange={(e) => onChange({ ...data, [key]: e.target.value })}
+                className="text-sm"
+              />
+            </div>
+          ) : null,
+        )}
+    </div>
+  );
+}
+
+/* ─── Per-section wrapper ─────────────────────────────────────────────────── */
+function SectionEditor({
+  section, data, onSave, isSaving,
+}: {
+  section: string;
+  data: unknown;
+  onSave: (newData: unknown) => void;
+  isSaving: boolean;
+}) {
+  const isArray = Array.isArray(data);
+  const [localData, setLocalData] = useState<unknown>(data);
+
+  useEffect(() => setLocalData(data), [data]);
+
+  return (
+    <div className="space-y-4 max-w-3xl">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-serif font-medium">
+          {section.charAt(0).toUpperCase() + section.slice(1)}
+        </h3>
+        <Button
+          size="sm"
+          onClick={() => onSave(localData)}
+          disabled={isSaving}
+          className="gap-1.5"
+        >
+          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          Save
+        </Button>
+      </div>
+
+      <AIEditPanel
+        section={section}
+        currentData={localData}
+        onApply={(newData) => {
+          setLocalData(newData);
+          onSave(newData);
+        }}
+      />
+
+      {isArray ? (
+        <ArraySectionEditor
+          section={section}
+          items={localData as Record<string, unknown>[]}
+          onChange={(items) => setLocalData(items)}
+        />
+      ) : (
+        <ObjectSectionEditor
+          section={section}
+          data={(localData ?? {}) as Record<string, unknown>}
+          onChange={(d) => setLocalData(d)}
+        />
+      )}
+    </div>
+  );
+}
+
+/* ─── Root component ──────────────────────────────────────────────────────── */
 export function ContentEditor() {
-  const [data, setData] = useState<Record<string, any>>({});
+  const [data, setData] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
     fetch("/api/admin/content", { credentials: "include" })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch");
-        return res.json();
-      })
-      .then((json) => {
-        setData(json);
-        setLoading(false);
-      })
-      .catch((err) => {
-        toast({ title: "Error loading content", description: err.message, variant: "destructive" });
-        setLoading(false);
-      });
+      .then((r) => r.json() as Promise<Record<string, unknown>>)
+      .then((json) => { setData(json); setLoading(false); })
+      .catch(() => { toast({ title: "Error loading content", variant: "destructive" }); setLoading(false); });
   }, [toast]);
 
-  const handleSave = async (section: string, sectionData: any) => {
+  const handleSave = useCallback(async (section: string, sectionData: unknown) => {
     setSaving(section);
     try {
       const res = await fetch("/api/admin/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ section, data: sectionData }),
-        credentials: "include"
+        credentials: "include",
       });
-
       if (!res.ok) throw new Error("Failed to save");
-      
-      toast({ title: "Saved", description: `Section "${section}" updated successfully.` });
-    } catch (err: any) {
-      toast({ title: "Error saving", description: err.message, variant: "destructive" });
+      setData((prev) => ({ ...prev, [section]: sectionData }));
+      toast({ title: "Saved", description: `"${section}" updated.` });
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Save failed";
+      toast({ title: "Error", description: msg, variant: "destructive" });
     } finally {
       setSaving(null);
     }
-  };
+  }, [toast]);
 
   if (loading) {
     return (
@@ -73,7 +495,9 @@ export function ContentEditor() {
     <div className="h-full flex flex-col bg-background/50">
       <div className="p-6 border-b border-border bg-card/50">
         <h2 className="text-xl font-serif font-semibold tracking-tight">Content Editor</h2>
-        <p className="text-sm text-muted-foreground mt-1">Manage your portfolio data</p>
+        <p className="text-sm text-muted-foreground mt-1">
+          Edit your portfolio sections — or use the AI panel to describe changes in plain English.
+        </p>
       </div>
 
       <Tabs defaultValue="hero" className="flex-1 flex flex-col md:flex-row overflow-hidden">
@@ -83,7 +507,10 @@ export function ContentEditor() {
               <TabsTrigger
                 key={sec}
                 value={sec}
-                className="justify-start px-3 py-2 text-sm font-medium data-[state=active]:bg-primary/10 data-[state=active]:text-primary rounded-md whitespace-nowrap md:whitespace-normal"
+                className={cn(
+                  "justify-start px-3 py-2 text-sm font-medium rounded-md whitespace-nowrap md:whitespace-normal",
+                  "data-[state=active]:bg-primary/10 data-[state=active]:text-primary",
+                )}
               >
                 {sec.charAt(0).toUpperCase() + sec.slice(1)}
               </TabsTrigger>
@@ -94,9 +521,9 @@ export function ContentEditor() {
         <ScrollArea className="flex-1 p-4 md:p-6 pb-24 md:pb-6">
           {SECTIONS.map((sec) => (
             <TabsContent key={sec} value={sec} className="mt-0 outline-none">
-              <SectionForm
+              <SectionEditor
                 section={sec}
-                initialData={data[sec]}
+                data={data[sec]}
                 onSave={(newData) => handleSave(sec, newData)}
                 isSaving={saving === sec}
               />
@@ -105,116 +532,5 @@ export function ContentEditor() {
         </ScrollArea>
       </Tabs>
     </div>
-  );
-}
-
-function SectionForm({ section, initialData, onSave, isSaving }: { section: string, initialData: any, onSave: (data: any) => void, isSaving: boolean }) {
-  const [formData, setFormData] = useState(initialData || {});
-  
-  // Format JSON arrays as strings for editing
-  const [jsonText, setJsonText] = useState(() => {
-    if (Array.isArray(initialData)) return JSON.stringify(initialData, null, 2);
-    return "";
-  });
-
-  const isArray = Array.isArray(initialData);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isArray) {
-      try {
-        const parsed = JSON.parse(jsonText);
-        onSave(parsed);
-      } catch (err) {
-        alert("Invalid JSON");
-      }
-    } else {
-      onSave(formData);
-    }
-  };
-
-  const handleFormatJson = () => {
-    try {
-      const parsed = JSON.parse(jsonText);
-      setJsonText(JSON.stringify(parsed, null, 2));
-    } catch (err) {
-      alert("Invalid JSON - cannot format");
-    }
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-3xl">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-serif font-medium">{section.charAt(0).toUpperCase() + section.slice(1)} Data</h3>
-        <Button type="submit" disabled={isSaving} size="sm" className="gap-2">
-          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          Save Changes
-        </Button>
-      </div>
-
-      {isArray ? (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <Label className="text-muted-foreground font-mono flex items-center gap-2">
-              <FileJson className="h-4 w-4" /> Edit as JSON array
-            </Label>
-            <Button type="button" variant="outline" size="sm" onClick={handleFormatJson}>
-              Format JSON
-            </Button>
-          </div>
-          <Textarea
-            value={jsonText}
-            onChange={(e) => setJsonText(e.target.value)}
-            className="font-mono text-sm h-[400px] bg-secondary/50"
-          />
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {Object.keys(formData).map((key) => {
-            const val = formData[key];
-            if (typeof val === "string") {
-              if (val.length > 50 || key === "text" || key === "description" || key === "message") {
-                return (
-                  <div key={key} className="space-y-2">
-                    <Label className="capitalize">{key}</Label>
-                    <Textarea
-                      value={val}
-                      onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
-                      className="min-h-[100px]"
-                    />
-                  </div>
-                );
-              }
-              return (
-                <div key={key} className="space-y-2">
-                  <Label className="capitalize">{key}</Label>
-                  <Input
-                    value={val}
-                    onChange={(e) => setFormData({ ...formData, [key]: e.target.value })}
-                  />
-                </div>
-              );
-            }
-            // For nested objects/arrays in simple sections (like hero.ctas, about.stats)
-            return (
-              <div key={key} className="space-y-2 p-4 border border-border rounded-md bg-secondary/20">
-                <Label className="capitalize">{key} (JSON)</Label>
-                <Textarea
-                  value={typeof val === "string" ? val : JSON.stringify(val, null, 2)}
-                  onChange={(e) => {
-                    try {
-                      setFormData({ ...formData, [key]: JSON.parse(e.target.value) });
-                    } catch {
-                      setFormData({ ...formData, [key]: e.target.value });
-                    }
-                  }}
-                  className="font-mono text-xs h-[150px]"
-                />
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </form>
   );
 }
