@@ -1,144 +1,186 @@
 export const portfolioData = {
   hero: {
     name: "Chabota Mwenda",
-    headline: "Mechatronics Engineer | Building Intelligent Systems",
-    subtext: "I design, build, and program engineering systems — combining mechanical design, embedded systems, and software to solve real problems.",
+    headline: "Mechatronics Engineering Student | Building Intelligent Systems",
+    subtext:
+      "Year 4 Mechatronics student at The Copperbelt University — combining embedded systems, control theory, and software to solve real engineering problems.",
     ctas: [
       { label: "Explore My Work", href: "#work", primary: true },
-      { label: "Contact Me", href: "#contact", primary: false }
-    ]
+      { label: "Contact Me", href: "#contact", primary: false },
+    ],
   },
   whatIDo: [
     {
-      id: "mechanical",
-      title: "Mechanical Design",
-      description: "Precision parts, enclosures, and structural modeling.",
-      tools: ["SolidWorks", "Fusion 360", "AutoCAD", "3D Printing", "CNC Machining"],
-      icon: "Box"
-    },
-    {
       id: "embedded",
       title: "Embedded Systems",
-      description: "Custom circuit boards, microcontrollers, and firmware.",
-      tools: ["C/C++", "Altium Designer", "KiCAD", "Arduino", "STM32", "Raspberry Pi"],
-      icon: "Cpu"
-    },
-    {
-      id: "software",
-      title: "Software & Apps",
-      description: "Full-stack control interfaces and data visualization.",
-      tools: ["Python", "React", "TypeScript", "Node.js", "C#", "ROS"],
-      icon: "Code"
+      description: "Microcontroller programming, circuit simulation, and hardware-level firmware development.",
+      tools: ["Arduino", "Atmel Studio", "Proteus", "C/C++", "Embedded C"],
+      icon: "Cpu",
     },
     {
       id: "control",
       title: "Control Systems",
-      description: "Mathematical modeling, sensors, and actuators.",
-      tools: ["MATLAB", "Simulink", "PID", "Sensors & Actuators", "Motor Control"],
-      icon: "Activity"
-    }
+      description: "Modeling, simulation, and analysis of dynamic engineering systems.",
+      tools: ["MATLAB", "Simulink", "Simscape", "PID Control", "Motor Control"],
+      icon: "Activity",
+    },
+    {
+      id: "mechanical",
+      title: "Mechanical Design",
+      description: "Mechanical modeling and simulation for mechatronic system integration.",
+      tools: ["SolidWorks", "Proteus", "Mechanical Design", "System Integration"],
+      icon: "Box",
+    },
+    {
+      id: "software",
+      title: "Software & Applications",
+      description: "Building practical software tools and AI-assisted applications to solve real problems.",
+      tools: ["Python", "App Development", "AI Integration", "Data Analysis", "Microsoft Office"],
+      icon: "Code",
+    },
   ],
   featuredProjects: [
     {
-      id: "gyro-platform",
-      title: "Gyroscope Stabilization Platform",
-      summary: "A 2-axis self-stabilizing platform using reaction wheels.",
-      problem: "Camera systems on moving vehicles suffer from high-frequency jitter that software stabilization cannot fully eliminate.",
-      approach: "Designed a custom aluminum chassis housing high-speed BLDC motors acting as reaction wheels. Implemented an IMU-driven PID control loop on an STM32 microcontroller to counteract angular acceleration in real-time.",
-      tools: ["SolidWorks", "STM32", "C++", "PID Control", "Altium Designer"],
-      results: "Achieved sub-1-degree accuracy under 2g external vibrations. Reduced overall system jitter by 85% compared to passive damping.",
-      category: "Mechatronics"
+      id: "camera-tracking",
+      title: "Intelligent Camera Tracking System",
+      summary: "An AI-assisted robotic camera platform that automatically tracks a selected presenter.",
+      problem:
+        "Manual camera operation during presentations and events requires a dedicated operator and often misses key moments. There was a need for an automated solution that could intelligently follow a presenter without human input.",
+      approach:
+        "Designing a system that combines computer vision for target selection with motorized pan-tilt movement. The platform automatically maintains camera framing on the selected subject while also providing a manual remote override for operator control when needed.",
+      tools: ["Computer Vision", "Python", "Servo Motors", "Pan-Tilt Mechanism", "Embedded Systems"],
+      results:
+        "Currently in active development. The system successfully demonstrates real-time target tracking with smooth motorized movement and seamless switching between automatic and manual override modes.",
+      category: "Robotics / AI",
     },
     {
-      id: "agri-rover",
-      title: "Autonomous Agri-Rover",
-      summary: "A terrain-navigating rover for automated soil sampling.",
-      problem: "Manual soil sampling across large agricultural plots is labor-intensive and lacks precise geospatial mapping.",
-      approach: "Built a differential-drive rover equipped with a linear actuator-driven auger. Used ROS on a Raspberry Pi for GPS waypoint navigation and obstacle avoidance via LiDAR.",
-      tools: ["ROS", "Python", "Raspberry Pi", "LiDAR", "Motor Control", "3D Printing"],
-      results: "Successfully navigated a 5-acre test field, collecting 20 soil samples precisely at designated GPS coordinates with a 50cm margin of error.",
-      category: "Robotics"
+      id: "motorized-gyroscope",
+      title: "Motorized Gyroscope Stabilization",
+      summary: "A group project delivering a gyroscope system that runs stably for over 24 hours.",
+      problem:
+        "Building a motorized gyroscope that maintains stable, continuous operation over an extended period requires precision mechanical balance, reliable motor control, and robust firmware that handles thermal and electrical variation over time.",
+      approach:
+        "Worked within a team to design and integrate the motor control and stability firmware. Focused on ensuring the gyroscopic platform remained balanced and operational through rigorous testing across multiple extended run cycles.",
+      tools: ["Motor Control", "Embedded Systems", "C/C++", "Mechanical Design", "SolidWorks"],
+      results:
+        "Successfully maintained stable gyroscopic operation for over 24 continuous hours — validating the mechanical design, control system, and firmware reliability under sustained load.",
+      category: "Mechatronics",
     },
-    {
-      id: "smart-bms",
-      title: "Intelligent Battery Management System",
-      summary: "Custom BMS for high-discharge Li-ion packs.",
-      problem: "Off-the-shelf BMS modules were failing under the peak load requirements of our electric vehicle prototype.",
-      approach: "Designed a custom PCB utilizing a dedicated battery monitor IC. Wrote firmware to handle cell balancing, thermal throttling, and CAN bus communication to the vehicle controller.",
-      tools: ["KiCAD", "C", "CAN Bus", "Power Electronics", "Embedded Systems"],
-      results: "Handled 150A peak draw safely. Implemented dynamic active balancing, extending the pack's usable capacity by 12% over standard passive balancing.",
-      category: "Electronics"
-    }
   ],
   explorations: [
     {
-      id: "haptic-glove",
-      title: "Haptic Feedback VR Glove",
-      description: "Experimenting with flex sensors and tiny vibration motors to simulate touch in VR.",
-      tags: ["Arduino", "Sensors", "C++"]
+      id: "record-keeping",
+      title: "Record-Keeping Application",
+      description:
+        "An application to help students and small businesses manage records efficiently — built to solve a real, everyday administrative problem.",
+      tags: ["Python", "Software Design", "Productivity"],
     },
     {
-      id: "weather-station",
-      title: "Solar IoT Weather Station",
-      description: "A self-sustaining ESP32 node transmitting telemetry over LoRaWAN.",
-      tags: ["ESP32", "LoRa", "Solar"]
+      id: "knowledgelink",
+      title: "KnowledgeLink",
+      description:
+        "Converts learnt academic topics into actionable project ideas, enabling users to learn by building real things. Bridges the gap between theory and practice.",
+      tags: ["Python", "AI", "Education Tech"],
     },
     {
-      id: "cnc-plotter",
-      title: "Desktop Mini CNC Plotter",
-      description: "Built from recycled DVD drive stepper motors and driven by GRBL.",
-      tags: ["GRBL", "G-Code", "Hardware Hacking"]
+      id: "my-gpt-students",
+      title: "My_GPT 4 Students",
+      description:
+        "An offline AI study assistant designed for students in low-connectivity environments. Focused on accessibility and practical academic support.",
+      tags: ["AI", "Python", "Offline-First", "Education"],
     },
-    {
-      id: "dashboard-ui",
-      title: "Telemetry Dashboard",
-      description: "A React/WebSockets dashboard visualizing real-time motor data.",
-      tags: ["React", "WebSockets", "Data Viz"]
-    }
   ],
   skills: [
     {
-      category: "Engineering & Design",
-      items: ["SolidWorks", "Fusion 360", "AutoCAD", "Altium Designer", "KiCAD", "MATLAB", "Simulink", "3D Printing", "Machining"]
+      category: "Engineering & Simulation",
+      items: [
+        "MATLAB",
+        "Simulink",
+        "Simscape",
+        "SolidWorks",
+        "Proteus",
+        "Atmel Studio",
+        "Circuit Design",
+        "System Modeling",
+      ],
     },
     {
-      category: "Programming & Software",
-      items: ["C / C++", "Python", "JavaScript / TypeScript", "React", "Node.js", "ROS", "Git", "Linux / Bash"]
+      category: "Programming & Embedded",
+      items: [
+        "Python",
+        "C / C++",
+        "Arduino",
+        "Embedded C",
+        "Microcontroller Programming",
+        "Firmware Development",
+        "Fault Finding",
+        "Software Troubleshooting",
+      ],
     },
     {
-      category: "Concepts & Theory",
-      items: ["Control Theory (PID)", "Kinematics", "Circuit Design", "Signal Processing", "Thermodynamics", "Motor Control"]
-    }
+      category: "Concepts & Professional",
+      items: [
+        "Control Theory (PID)",
+        "Instrumentation & Automation",
+        "Safety Awareness",
+        "Data Analysis",
+        "Microsoft Excel / Word",
+        "Technical Reporting",
+        "Teamwork",
+        "Fast Learning",
+      ],
+    },
   ],
   achievements: [
     {
-      year: "2023",
-      title: "1st Place - National Robotics Challenge",
-      description: "Led a team of 4 to build an autonomous sorting robot."
+      year: "2024",
+      title: "Executive Member — CBU Mechatronics Engineering Society (CUMES)",
+      description:
+        "Contribute to executive decision-making, student engagement activities, event planning, and initiatives supporting mechatronics students at The Copperbelt University.",
     },
     {
-      year: "2023",
-      title: "Certified SolidWorks Associate (CSWA)",
-      description: "Demonstrated proficiency in mechanical design and modeling."
+      year: "2024",
+      title: "Mentorship Graduate — LauncHER Engineering Hub",
+      description:
+        "Completed a 3-month peer-to-peer mentorship program focused on professional growth, collaboration, and career readiness. Awarded LauncHER Mentorship Certificate.",
     },
     {
-      year: "2022",
-      title: "Engineering Student Council President",
-      description: "Organized technical workshops and industry networking events for 200+ students."
-    }
+      year: "2024",
+      title: "ABSA ReadyToWork Certified",
+      description:
+        "Completed five professional development modules: Creative Thinking, Computational Thinking, Time Management, Work Skills, and Tools for Stress Management.",
+    },
+    {
+      year: "2024",
+      title: "Simulink Onramp Certificate",
+      description:
+        "Completed MathWorks' official Simulink Onramp training, demonstrating proficiency in model-based design and simulation.",
+    },
+    {
+      year: "2024",
+      title: "CUMES Arduino Programming Certificate",
+      description:
+        "Completed the Copperbelt University Mechatronics Engineering Society's Arduino programming course.",
+    },
+    {
+      year: "2023–Present",
+      title: "Industrial Exposure — Konkola Copper Mine & Mopani Processing Plant",
+      description:
+        "Participated in industry site visits to Konkola Copper Mine and Mopani Processing Plant, gaining firsthand exposure to large-scale mining instrumentation, automation, and maintenance operations.",
+    },
   ],
   about: {
-    text: "I am a mechatronics engineering student with a deep passion for bringing complex systems to life. I don't just like designing things on a screen; I thrive when my hands are on the hardware, soldering the final connections and writing the firmware that makes a machine wake up.\n\nMy journey started with taking apart household appliances and has evolved into designing autonomous rovers and stabilization platforms. I view engineering as a multidisciplinary art — the best mechanical design is useless without good electronics, and the best electronics need intelligent software.\n\nI consider myself a builder, a problem solver, and a perpetually curious engineer. I'm always looking for the next hard problem to crack.",
+    text: "I am a Year 4 Mechatronics Engineering student at The Copperbelt University in Kitwe, Zambia — working toward a Bachelor of Engineering (2022–2027).\n\nI am results-driven and disciplined, with a strong focus on embedded systems, control systems, and practical software development. I am known for reliability, fast learning, and a strong safety mindset — qualities I bring to every project and team I work with.\n\nWhat sets me apart is that I don't just study engineering — I build things. From an AI-powered camera tracking system to offline study tools for students in low-connectivity environments, my projects are always about solving real problems for real people.\n\nI am actively seeking internship and graduate opportunities in mining, industrial automation, and heavy industry — environments where control systems, instrumentation, and embedded engineering directly impact operations at scale.",
     stats: [
-      { label: "Hours in CAD", value: "1,000+" },
-      { label: "PCBs Designed", value: "15+" },
-      { label: "Lines of Code", value: "Lots." }
-    ]
+      { label: "University", value: "CBU" },
+      { label: "Year of Study", value: "Year 4" },
+      { label: "Graduation", value: "2027" },
+    ],
   },
   contact: {
-    email: "chabota@example.com",
-    linkedin: "https://linkedin.com/in/chabotamwenda",
+    email: "mwendachabota0@gmail.com",
+    linkedin: "https://www.linkedin.com/in/chabota-mwenda-41a6b82a6",
     github: "https://github.com/chabotamwenda",
-    message: "Let's build something together."
-  }
+    message: "Open to internship and graduate opportunities in mining, industrial automation, and mechatronics.",
+  },
 };
