@@ -12,8 +12,10 @@ interface AuthState {
   user: AuthUser | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: () => void;
-  logout: () => void;
+  login: (email: string, password: string) => Promise<{ error?: string }>;
+  logout: () => Promise<void>;
+  setup: (email: string, password: string) => Promise<{ error?: string }>;
+  checkSetupRequired: () => Promise<boolean>;
 }
 
 export function useAuth(): AuthState {
@@ -22,12 +24,8 @@ export function useAuth(): AuthState {
 
   useEffect(() => {
     let cancelled = false;
-
     fetch("/api/auth/user", { credentials: "include" })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<{ user: AuthUser | null }>;
-      })
+      .then((res) => res.json() as Promise<{ user: AuthUser | null }>)
       .then((data) => {
         if (!cancelled) {
           setUser(data.user ?? null);
@@ -40,19 +38,50 @@ export function useAuth(): AuthState {
           setIsLoading(false);
         }
       });
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
-  const login = useCallback(() => {
-    const base = (window as Window & { __BASE_URL__?: string }).__BASE_URL__ ?? "/";
-    window.location.href = `/api/login?returnTo=${encodeURIComponent(base)}`;
+  const login = useCallback(async (email: string, password: string) => {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    if (res.ok) {
+      const data = await res.json() as { user: AuthUser };
+      setUser(data.user);
+      return {};
+    }
+    const err = await res.json() as { error: string };
+    return { error: err.error ?? "Login failed" };
   }, []);
 
-  const logout = useCallback(() => {
-    window.location.href = "/api/logout";
+  const logout = useCallback(async () => {
+    await fetch("/api/logout", { method: "POST", credentials: "include" });
+    setUser(null);
+  }, []);
+
+  const setup = useCallback(async (email: string, password: string) => {
+    const res = await fetch("/api/auth/setup", {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    if (res.ok) {
+      const data = await res.json() as { user: AuthUser };
+      setUser(data.user);
+      return {};
+    }
+    const err = await res.json() as { error: string };
+    return { error: err.error ?? "Setup failed" };
+  }, []);
+
+  const checkSetupRequired = useCallback(async () => {
+    const res = await fetch("/api/auth/setup-required", { credentials: "include" });
+    const data = await res.json() as { setupRequired: boolean };
+    return data.setupRequired;
   }, []);
 
   return {
@@ -61,5 +90,7 @@ export function useAuth(): AuthState {
     isAuthenticated: !!user,
     login,
     logout,
+    setup,
+    checkSetupRequired,
   };
 }
