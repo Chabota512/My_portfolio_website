@@ -5,7 +5,7 @@ import { Lightbulb } from "lucide-react";
 
 export function Explorations() {
   return (
-    <section className="py-24 bg-muted/30">
+    <section id="explorations" className="py-24 bg-muted/30">
       <div className="container mx-auto px-4 md:px-6">
         <div className="mb-12">
           <div className="flex items-center gap-2 mb-4">

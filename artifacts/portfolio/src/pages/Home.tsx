@@ -8,13 +8,20 @@ import { Achievements } from "@/components/sections/Achievements";
 import { About } from "@/components/sections/About";
 import { Analyzer } from "@/components/sections/Analyzer";
 import { Contact } from "@/components/sections/Contact";
+import { useAnalytics } from "@/hooks/useAnalytics";
+
+function AnalyticsTracker() {
+  useAnalytics();
+  return null;
+}
 
 export default function Home() {
   return (
     <div className="min-h-screen w-full font-sans selection:bg-primary/30">
+      <AnalyticsTracker />
       <div className="noise-overlay" />
       <Navbar />
-      
+
       <main>
         <Hero />
         <WhatIDo />

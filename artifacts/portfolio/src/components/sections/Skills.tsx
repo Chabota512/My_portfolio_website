@@ -4,7 +4,7 @@ import { Layers } from "lucide-react";
 
 export function Skills() {
   return (
-    <section className="py-24 border-y border-border/50">
+    <section id="skills" className="py-24 border-y border-border/50">
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-4">
