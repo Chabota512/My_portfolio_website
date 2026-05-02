@@ -8,3 +8,71 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface AnalyzeProjectBody {
+  title: string;
+  problem: string;
+  solution: string;
+  role?: string;
+  tools?: string;
+  decisions?: string;
+  results?: string;
+}
+
+export interface ProjectAnalysisScore {
+  score: number;
+  feedback: string;
+}
+
+export interface ProjectAnalysis {
+  overall: number;
+  clarity: ProjectAnalysisScore;
+  depth: ProjectAnalysisScore;
+  evidence: ProjectAnalysisScore;
+  engineeringThinking: ProjectAnalysisScore;
+  suggestions: string[];
+  strengths: string[];
+  verdict: string;
+}
+
+export interface GeminiConversation {
+  id: number;
+  title: string;
+  createdAt: string;
+}
+
+export interface GeminiMessage {
+  id: number;
+  conversationId: number;
+  role: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface CreateGeminiConversationBody {
+  title: string;
+}
+
+export interface SendGeminiMessageBody {
+  content: string;
+}
+
+export interface GeminiConversationWithMessages {
+  id: number;
+  title: string;
+  createdAt: string;
+  messages: GeminiMessage[];
+}
+
+export interface GenerateGeminiImageBody {
+  prompt: string;
+}
+
+export interface GenerateGeminiImageResponse {
+  b64_json: string;
+  mimeType: string;
+}
+
+export interface GeminiError {
+  error: string;
+}

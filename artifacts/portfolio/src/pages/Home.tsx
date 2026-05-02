@@ -1,0 +1,32 @@
+import Navbar from "@/components/Navbar";
+import { Hero } from "@/components/sections/Hero";
+import { WhatIDo } from "@/components/sections/WhatIDo";
+import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
+import { Explorations } from "@/components/sections/Explorations";
+import { Skills } from "@/components/sections/Skills";
+import { Achievements } from "@/components/sections/Achievements";
+import { About } from "@/components/sections/About";
+import { Analyzer } from "@/components/sections/Analyzer";
+import { Contact } from "@/components/sections/Contact";
+
+export default function Home() {
+  return (
+    <div className="min-h-screen w-full font-sans selection:bg-primary/30">
+      <div className="noise-overlay" />
+      <Navbar />
+      
+      <main>
+        <Hero />
+        <WhatIDo />
+        <FeaturedProjects />
+        <Explorations />
+        <Skills />
+        <Achievements />
+        <About />
+        <Analyzer />
+      </main>
+
+      <Contact />
+    </div>
+  );
+}
