@@ -1,12 +1,14 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import { useAuth } from "@workspace/replit-auth-web";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Eye, EyeOff } from "lucide-react";
+import { Loader2, Eye, EyeOff, ArrowLeft } from "lucide-react";
 
 export function LoginScreen() {
   const { login } = useAuth();
+  const [, navigate] = useLocation();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,6 +29,14 @@ export function LoginScreen() {
     <div className="min-h-screen w-full bg-background flex flex-col items-center justify-center relative overflow-hidden font-sans">
       <div className="noise-overlay" />
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none" />
+
+      <button
+        onClick={() => navigate("/")}
+        className="absolute top-5 left-5 z-20 flex items-center gap-1.5 text-xs font-mono text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        Back to portfolio
+      </button>
 
       <div className="relative z-10 w-full max-w-sm p-8 border border-border bg-card/50 backdrop-blur-sm rounded-lg shadow-2xl">
         <div className="flex flex-col items-center text-center mb-8">
