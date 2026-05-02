@@ -7,14 +7,22 @@
  */
 
 export * from "./analyzeProjectBody";
+export * from "./authUser";
 export * from "./createGeminiConversationBody";
+export * from "./exchangeMobileAuthorizationCodeBody";
+export * from "./exchangeMobileAuthorizationCodeResponse";
 export * from "./geminiConversation";
 export * from "./geminiConversationWithMessages";
 export * from "./geminiError";
 export * from "./geminiMessage";
 export * from "./generateGeminiImageBody";
 export * from "./generateGeminiImageResponse";
+export * from "./getCurrentAuthUserResponse";
 export * from "./healthStatus";
+export * from "./logoutMobileSessionResponse";
+export * from "./portfolioContentMap";
 export * from "./projectAnalysis";
 export * from "./projectAnalysisScore";
 export * from "./sendGeminiMessageBody";
+export * from "./updatePortfolioContentBody";
+export * from "./updatePortfolioContentBodyData";
