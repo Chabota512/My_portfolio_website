@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useAuth } from "@workspace/replit-auth-web";
 import { Button } from "@/components/ui/button";
 import { ContentEditor } from "@/components/admin/ContentEditor";
-import { AIChat } from "@/components/admin/AIChat";
-import { LogOut, FileText, MessageSquare, LayoutDashboard } from "lucide-react";
+import { PortfolioAnalyzer } from "@/components/admin/PortfolioAnalyzer";
+import { LogOut, FileText, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-type Tab = "content" | "chat";
+type Tab = "content" | "analyzer";
 
 export function AdminDashboard() {
   const { user, logout } = useAuth();
@@ -15,7 +15,7 @@ export function AdminDashboard() {
   return (
     <div className="min-h-screen bg-background flex flex-col font-sans selection:bg-primary/30">
       <div className="noise-overlay" />
-      
+
       {/* Header */}
       <header className="h-14 border-b border-border bg-card/80 backdrop-blur-md sticky top-0 z-40 flex items-center justify-between px-6">
         <div className="flex items-center gap-3">
@@ -46,8 +46,8 @@ export function AdminDashboard() {
             <button
               onClick={() => setActiveTab("content")}
               className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-md transition-colors ${
-                activeTab === "content" 
-                  ? "bg-primary/10 text-primary font-medium" 
+                activeTab === "content"
+                  ? "bg-primary/10 text-primary font-medium"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
@@ -55,35 +55,35 @@ export function AdminDashboard() {
               Content Editor
             </button>
             <button
-              onClick={() => setActiveTab("chat")}
+              onClick={() => setActiveTab("analyzer")}
               className={`w-full flex items-center gap-3 px-3 py-2 text-sm rounded-md transition-colors ${
-                activeTab === "chat" 
-                  ? "bg-primary/10 text-primary font-medium" 
+                activeTab === "analyzer"
+                  ? "bg-primary/10 text-primary font-medium"
                   : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
-              <MessageSquare className="h-4 w-4" />
-              AI Chat
+              <Sparkles className="h-4 w-4" />
+              Portfolio Analyzer
             </button>
           </nav>
         </aside>
 
         {/* Mobile Navigation (Bottom Bar) */}
         <div className="md:hidden fixed bottom-0 left-0 right-0 h-16 border-t border-border bg-card z-50 flex items-center justify-around px-4">
-           <button
-              onClick={() => setActiveTab("content")}
-              className={`flex flex-col items-center gap-1 p-2 ${activeTab === "content" ? "text-primary" : "text-muted-foreground"}`}
-            >
-              <FileText className="h-5 w-5" />
-              <span className="text-[10px]">Content</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("chat")}
-              className={`flex flex-col items-center gap-1 p-2 ${activeTab === "chat" ? "text-primary" : "text-muted-foreground"}`}
-            >
-              <MessageSquare className="h-5 w-5" />
-              <span className="text-[10px]">Chat</span>
-            </button>
+          <button
+            onClick={() => setActiveTab("content")}
+            className={`flex flex-col items-center gap-1 p-2 ${activeTab === "content" ? "text-primary" : "text-muted-foreground"}`}
+          >
+            <FileText className="h-5 w-5" />
+            <span className="text-[10px]">Content</span>
+          </button>
+          <button
+            onClick={() => setActiveTab("analyzer")}
+            className={`flex flex-col items-center gap-1 p-2 ${activeTab === "analyzer" ? "text-primary" : "text-muted-foreground"}`}
+          >
+            <Sparkles className="h-5 w-5" />
+            <span className="text-[10px]">Analyzer</span>
+          </button>
         </div>
 
         {/* Content Area */}
@@ -97,7 +97,7 @@ export function AdminDashboard() {
               transition={{ duration: 0.2 }}
               className="h-full"
             >
-              {activeTab === "content" ? <ContentEditor /> : <AIChat />}
+              {activeTab === "content" ? <ContentEditor /> : <PortfolioAnalyzer />}
             </motion.div>
           </AnimatePresence>
         </main>
