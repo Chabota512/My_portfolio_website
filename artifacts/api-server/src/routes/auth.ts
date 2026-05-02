@@ -72,4 +72,10 @@ router.post("/logout", async (req: Request, res: Response) => {
   res.json({ success: true });
 });
 
+router.post("/auth/logout", async (req: Request, res: Response) => {
+  const sid = getSessionId(req);
+  await clearSession(res, sid);
+  res.json({ success: true });
+});
+
 export default router;
