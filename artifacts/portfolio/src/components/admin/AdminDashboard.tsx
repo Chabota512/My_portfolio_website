@@ -5,17 +5,19 @@ import { ContentEditor } from "@/components/admin/ContentEditor";
 import { PortfolioAnalyzer } from "@/components/admin/PortfolioAnalyzer";
 import { UserAnalytics } from "@/components/admin/UserAnalytics";
 import { CertificatesManager } from "@/components/admin/CertificatesManager";
-import { LogOut, FileText, Sparkles, BarChart2, Award } from "lucide-react";
+import { MediaManager } from "@/components/admin/MediaManager";
+import { LogOut, FileText, Sparkles, BarChart2, Award, ImagePlay } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-type Tab = "content" | "analyzer" | "analytics" | "certificates";
+type Tab = "content" | "analyzer" | "analytics" | "certificates" | "media";
 
 const TABS: { id: Tab; label: string; icon: React.ElementType; mobileLabel: string }[] = [
-  { id: "content",      label: "Content Editor",      icon: FileText,   mobileLabel: "Content"  },
-  { id: "analyzer",     label: "Portfolio Analyzer",  icon: Sparkles,   mobileLabel: "Analyzer" },
-  { id: "analytics",    label: "User Analytics",      icon: BarChart2,  mobileLabel: "Analytics"},
-  { id: "certificates", label: "Certificates",        icon: Award,      mobileLabel: "Certs"    },
+  { id: "content",      label: "Content Editor",      icon: FileText,    mobileLabel: "Content"  },
+  { id: "analyzer",     label: "Portfolio Analyzer",  icon: Sparkles,    mobileLabel: "Analyzer" },
+  { id: "analytics",    label: "User Analytics",      icon: BarChart2,   mobileLabel: "Analytics"},
+  { id: "certificates", label: "Certificates",        icon: Award,       mobileLabel: "Certs"    },
+  { id: "media",        label: "Media",               icon: ImagePlay,   mobileLabel: "Media"    },
 ];
 
 export function AdminDashboard() {
@@ -82,6 +84,7 @@ export function AdminDashboard() {
             {activeTab === "analyzer"     && <PortfolioAnalyzer />}
             {activeTab === "analytics"    && <UserAnalytics />}
             {activeTab === "certificates" && <CertificatesManager />}
+            {activeTab === "media"        && <MediaManager />}
           </motion.div>
         </AnimatePresence>
       </main>

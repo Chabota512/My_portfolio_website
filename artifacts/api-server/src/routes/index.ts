@@ -7,6 +7,7 @@ import adminRouter from "./admin";
 import analyticsRouter from "./analytics";
 import storageRouter from "./storage";
 import certificatesRouter from "./certificates";
+import mediaRouter from "./media";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(adminRouter);
 router.use(analyticsRouter);
 router.use(storageRouter);
 router.use(certificatesRouter);
+router.use(mediaRouter);
 
 export default router;

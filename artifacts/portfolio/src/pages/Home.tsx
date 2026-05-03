@@ -7,6 +7,7 @@ import { Skills } from "@/components/sections/Skills";
 import { Achievements } from "@/components/sections/Achievements";
 import { About } from "@/components/sections/About";
 import { Certificates } from "@/components/sections/Certificates";
+import { Gallery } from "@/components/sections/Gallery";
 import { Contact } from "@/components/sections/Contact";
 import { useAnalytics } from "@/hooks/useAnalytics";
 
@@ -31,6 +32,7 @@ export default function Home() {
         <Achievements />
         <About />
         <Certificates />
+        <Gallery />
       </main>
 
       <Contact />

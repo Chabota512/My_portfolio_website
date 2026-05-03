@@ -23,3 +23,4 @@ export * from "./auth";
 export * from "./portfolioContent";
 export * from "./analytics";
 export * from "./certificates";
+export * from "./media";
