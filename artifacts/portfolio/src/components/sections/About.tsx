@@ -1,26 +1,17 @@
-import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { portfolioData } from "@/data/portfolioData";
+import { usePortfolioContent } from "@/contexts/PortfolioDataContext";
 import { User, Code2, PenTool, Cpu } from "lucide-react";
 
-interface MediaItem {
-  id: number;
-  objectPath: string;
-  fileType: string;
+interface AboutData {
+  text: string;
+  image?: string;
+  stats: { label: string; value: string }[];
 }
 
 export function About() {
-  const { text, stats } = portfolioData.about;
-  const [profilePhoto, setProfilePhoto] = useState<MediaItem | null>(null);
-
-  useEffect(() => {
-    fetch("/api/media?category=profile")
-      .then((r) => r.json())
-      .then((d: { items: MediaItem[] }) => {
-        if (d.items?.length > 0) setProfilePhoto(d.items[d.items.length - 1]);
-      })
-      .catch(() => {});
-  }, []);
+  const content = usePortfolioContent();
+  const about = (content.about as AboutData) ?? {};
+  const { text, stats, image } = about;
 
   return (
     <section id="about" className="py-24">
@@ -35,9 +26,9 @@ export function About() {
             className="order-2 lg:order-1"
           >
             <div className="aspect-square max-w-md mx-auto relative rounded-2xl overflow-hidden bg-muted border border-border/50">
-              {profilePhoto ? (
+              {image ? (
                 <img
-                  src={`/api/storage${profilePhoto.objectPath}`}
+                  src={`/api/storage${image}`}
                   alt="Chabota Mwenda"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
@@ -74,7 +65,7 @@ export function About() {
             </div>
 
             <div className="grid grid-cols-3 gap-4 pt-8 border-t border-border/50">
-              {stats.map((stat, idx) => (
+              {(stats ?? []).map((stat, idx) => (
                 <div key={idx}>
                   <p className="text-3xl font-bold text-foreground">{stat.value}</p>
                   <p className="font-mono text-xs text-muted-foreground mt-1 uppercase tracking-wider">{stat.label}</p>

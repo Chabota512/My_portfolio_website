@@ -6,13 +6,14 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useUpload } from "@workspace/object-storage-web";
 import {
-  Loader2, Save, Plus, Trash2, ChevronDown, ChevronUp, Sparkles, Check, X,
+  Loader2, Save, Plus, Trash2, ChevronDown, ChevronUp, Sparkles, Check, X, Image as ImageIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /* ─── Field schema types ──────────────────────────────────────────────────── */
-type FieldType = "text" | "textarea" | "tags";
+type FieldType = "text" | "textarea" | "tags" | "image";
 interface FieldDef { key: string; label: string; type: FieldType }
 
 const ARRAY_SCHEMAS: Record<string, FieldDef[]> = {
@@ -21,6 +22,7 @@ const ARRAY_SCHEMAS: Record<string, FieldDef[]> = {
     { key: "description", label: "Description",                   type: "textarea" },
     { key: "tools",       label: "Tools (comma-separated)",       type: "tags"     },
     { key: "icon",        label: "Icon name (e.g. Cpu, Code…)",   type: "text"     },
+    { key: "image",       label: "Photo / Image",                 type: "image"    },
   ],
   featuredProjects: [
     { key: "title",    label: "Title",                            type: "text"     },
@@ -30,11 +32,13 @@ const ARRAY_SCHEMAS: Record<string, FieldDef[]> = {
     { key: "approach", label: "Approach",                         type: "textarea" },
     { key: "tools",    label: "Tools (comma-separated)",          type: "tags"     },
     { key: "results",  label: "Results",                          type: "textarea" },
+    { key: "image",    label: "Project Image / Video",            type: "image"    },
   ],
   explorations: [
     { key: "title",       label: "Title",                         type: "text"     },
     { key: "description", label: "Description",                   type: "textarea" },
     { key: "tags",        label: "Tags (comma-separated)",        type: "tags"     },
+    { key: "image",       label: "Photo / Image",                 type: "image"    },
   ],
   skills: [
     { key: "category", label: "Category",                         type: "text"     },
@@ -44,6 +48,7 @@ const ARRAY_SCHEMAS: Record<string, FieldDef[]> = {
     { key: "year",        label: "Year",                          type: "text"     },
     { key: "title",       label: "Title",                         type: "text"     },
     { key: "description", label: "Description",                   type: "textarea" },
+    { key: "image",       label: "Photo / Image",                 type: "image"    },
   ],
 };
 
@@ -54,7 +59,8 @@ const OBJECT_FIELDS: Record<string, FieldDef[]> = {
     { key: "subtext",  label: "Subtext",  type: "textarea" },
   ],
   about: [
-    { key: "text", label: "About text", type: "textarea" },
+    { key: "text",  label: "About text",            type: "textarea" },
+    { key: "image", label: "Your Photo",             type: "image"    },
   ],
   contact: [
     { key: "email",    label: "Email",        type: "text"     },
@@ -86,6 +92,48 @@ function emptyItem(schema: FieldDef[]): Record<string, unknown> {
 }
 function itemTitle(item: Record<string, unknown>): string {
   return (item.title ?? item.category ?? item.name ?? "New item") as string;
+}
+
+/* ─── Image Upload Field ──────────────────────────────────────────────────── */
+function ImageUploadField({ value, onChange }: { value: string; onChange: (path: string) => void }) {
+  const { uploadFile, isUploading, progress } = useUpload();
+
+  async function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const result = await uploadFile(file);
+    if (result) onChange(result.objectPath);
+  }
+
+  return (
+    <div className="flex items-center gap-3 flex-wrap">
+      <label className={cn(
+        "cursor-pointer flex items-center gap-2 px-3 py-1.5 border border-dashed border-border rounded text-xs font-mono transition-colors",
+        isUploading ? "text-primary border-primary/50" : "text-muted-foreground hover:border-primary hover:text-foreground"
+      )}>
+        {isUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ImageIcon className="h-3.5 w-3.5" />}
+        {isUploading ? `Uploading ${progress}%…` : value ? "Replace image" : "Upload image"}
+        <input type="file" accept="image/*,video/*" onChange={handleChange} disabled={isUploading} className="hidden" />
+      </label>
+
+      {value && !isUploading && (
+        <div className="relative group">
+          <img
+            src={`/api/storage${value}`}
+            alt=""
+            className="h-14 w-20 object-cover rounded border border-border"
+          />
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            className="absolute -top-1.5 -right-1.5 h-4 w-4 rounded-full bg-background border border-border flex items-center justify-center hover:bg-red-500/10 hover:border-red-500/30 hover:text-red-500 transition-colors"
+          >
+            <X className="h-2.5 w-2.5" />
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
 
 /* ─── AI edit panel ───────────────────────────────────────────────────────── */
@@ -197,7 +245,6 @@ function TagsInput({
   value, onChange, placeholder,
 }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string }) {
   const [raw, setRaw] = useState(value.join(", "));
-
   const handleBlur = () => onChange(stringToTags(raw));
 
   return (
@@ -234,6 +281,14 @@ function ItemCard({
   return (
     <div className="border border-border rounded-lg bg-background overflow-hidden">
       <div className="flex items-center gap-3 px-4 py-3">
+        {/* Thumbnail preview in collapsed state */}
+        {draft.image && typeof draft.image === "string" && !expanded && (
+          <img
+            src={`/api/storage${draft.image}`}
+            alt=""
+            className="h-8 w-10 object-cover rounded border border-border shrink-0"
+          />
+        )}
         <button
           type="button"
           onClick={() => setExpanded((v) => !v)}
@@ -276,6 +331,11 @@ function ItemCard({
                 <TagsInput
                   value={Array.isArray(draft[field.key]) ? (draft[field.key] as string[]) : []}
                   onChange={(v) => setField(field.key, v)}
+                />
+              ) : field.type === "image" ? (
+                <ImageUploadField
+                  value={String(draft[field.key] ?? "")}
+                  onChange={(path) => setField(field.key, path)}
                 />
               ) : (
                 <Input
@@ -360,6 +420,11 @@ function ObjectSectionEditor({
               value={String(data[field.key] ?? "")}
               onChange={(e) => onChange({ ...data, [field.key]: e.target.value })}
               className="min-h-[120px] text-sm resize-y"
+            />
+          ) : field.type === "image" ? (
+            <ImageUploadField
+              value={String(data[field.key] ?? "")}
+              onChange={(path) => onChange({ ...data, [field.key]: path })}
             />
           ) : (
             <Input
@@ -496,7 +561,7 @@ export function ContentEditor() {
       <div className="p-6 border-b border-border bg-card/50">
         <h2 className="text-xl font-serif font-semibold tracking-tight">Content Editor</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Edit your portfolio sections — or use the AI panel to describe changes in plain English.
+          Edit your portfolio sections — use the AI panel to describe changes, or upload images directly inside each card.
         </p>
       </div>
 

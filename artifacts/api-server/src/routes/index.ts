@@ -8,6 +8,7 @@ import analyticsRouter from "./analytics";
 import storageRouter from "./storage";
 import certificatesRouter from "./certificates";
 import mediaRouter from "./media";
+import publicContentRouter from "./publicContent";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(analyticsRouter);
 router.use(storageRouter);
 router.use(certificatesRouter);
 router.use(mediaRouter);
+router.use(publicContentRouter);
 
 export default router;

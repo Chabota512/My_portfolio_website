@@ -1,8 +1,16 @@
 import { motion } from "framer-motion";
-import { portfolioData } from "@/data/portfolioData";
+import { usePortfolioContent } from "@/contexts/PortfolioDataContext";
 import { Layers } from "lucide-react";
 
+interface SkillCategory {
+  category: string;
+  items: string[];
+}
+
 export function Skills() {
+  const content = usePortfolioContent();
+  const skills = (content.skills as SkillCategory[]) ?? [];
+
   return (
     <section id="skills" className="py-24 border-y border-border/50">
       <div className="container mx-auto px-4 md:px-6">
@@ -20,7 +28,7 @@ export function Skills() {
 
           <div className="lg:col-span-8">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 md:gap-12">
-              {portfolioData.skills.map((category, idx) => (
+              {skills.map((category, idx) => (
                 <motion.div
                   key={category.category}
                   initial={{ opacity: 0, x: 20 }}

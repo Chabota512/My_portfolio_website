@@ -10,6 +10,7 @@ import { Certificates } from "@/components/sections/Certificates";
 import { Gallery } from "@/components/sections/Gallery";
 import { Contact } from "@/components/sections/Contact";
 import { useAnalytics } from "@/hooks/useAnalytics";
+import { PortfolioDataProvider } from "@/contexts/PortfolioDataContext";
 
 function AnalyticsTracker() {
   useAnalytics();
@@ -18,24 +19,26 @@ function AnalyticsTracker() {
 
 export default function Home() {
   return (
-    <div className="min-h-screen w-full font-sans selection:bg-primary/30">
-      <AnalyticsTracker />
-      <div className="noise-overlay" />
-      <Navbar />
+    <PortfolioDataProvider>
+      <div className="min-h-screen w-full font-sans selection:bg-primary/30">
+        <AnalyticsTracker />
+        <div className="noise-overlay" />
+        <Navbar />
 
-      <main>
-        <Hero />
-        <WhatIDo />
-        <FeaturedProjects />
-        <Explorations />
-        <Skills />
-        <Achievements />
-        <About />
-        <Certificates />
-        <Gallery />
-      </main>
+        <main>
+          <Hero />
+          <WhatIDo />
+          <FeaturedProjects />
+          <Explorations />
+          <Skills />
+          <Achievements />
+          <About />
+          <Certificates />
+          <Gallery />
+        </main>
 
-      <Contact />
-    </div>
+        <Contact />
+      </div>
+    </PortfolioDataProvider>
   );
 }

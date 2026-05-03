@@ -1,33 +1,30 @@
 import { motion } from "framer-motion";
-import { portfolioData } from "@/data/portfolioData";
+import { usePortfolioContent } from "@/contexts/PortfolioDataContext";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Box, Cpu, Code, Activity, Wrench } from "lucide-react";
 
-const iconMap: Record<string, React.ElementType> = {
-  Box,
-  Cpu,
-  Code,
-  Activity,
-};
+const iconMap: Record<string, React.ElementType> = { Box, Cpu, Code, Activity };
+
+interface WhatIDoItem {
+  id: string;
+  title: string;
+  description: string;
+  tools: string[];
+  icon: string;
+  image?: string;
+}
 
 export function WhatIDo() {
+  const content = usePortfolioContent();
+  const items = (content.whatIDo as WhatIDoItem[]) ?? [];
+
   const containerVariants = {
     hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-      },
-    },
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
   };
-
   const itemVariants = {
     hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5, ease: "easeOut" },
-    },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
   };
 
   return (
@@ -48,11 +45,20 @@ export function WhatIDo() {
           viewport={{ once: true, margin: "-100px" }}
           className="grid grid-cols-1 md:grid-cols-2 gap-6"
         >
-          {portfolioData.whatIDo.map((item) => {
+          {items.map((item) => {
             const Icon = iconMap[item.icon] || Box;
             return (
               <motion.div key={item.id} variants={itemVariants}>
-                <Card className="h-full border-border/50 bg-background/50 backdrop-blur-sm hover:border-primary/50 transition-colors duration-300">
+                <Card className="h-full border-border/50 bg-background/50 backdrop-blur-sm hover:border-primary/50 transition-colors duration-300 overflow-hidden">
+                  {item.image && (
+                    <div className="w-full h-44 overflow-hidden">
+                      <img
+                        src={`/api/storage${item.image}`}
+                        alt={item.title}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  )}
                   <CardHeader>
                     <div className="h-12 w-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4">
                       <Icon className="h-6 w-6 text-primary" />

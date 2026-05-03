@@ -1,9 +1,20 @@
 import { motion } from "framer-motion";
-import { portfolioData } from "@/data/portfolioData";
+import { usePortfolioContent } from "@/contexts/PortfolioDataContext";
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Lightbulb } from "lucide-react";
 
+interface Exploration {
+  id: string;
+  title: string;
+  description: string;
+  tags: string[];
+  image?: string;
+}
+
 export function Explorations() {
+  const content = usePortfolioContent();
+  const explorations = (content.explorations as Exploration[]) ?? [];
+
   return (
     <section id="explorations" className="py-24 bg-muted/30">
       <div className="container mx-auto px-4 md:px-6">
@@ -16,7 +27,7 @@ export function Explorations() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {portfolioData.explorations.map((exp, idx) => (
+          {explorations.map((exp, idx) => (
             <motion.div
               key={exp.id}
               initial={{ opacity: 0, y: 20 }}
@@ -24,7 +35,12 @@ export function Explorations() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: idx * 0.1 }}
             >
-              <Card className="h-full border-border/50 bg-background/50 hover:bg-background transition-colors">
+              <Card className="h-full border-border/50 bg-background/50 hover:bg-background transition-colors overflow-hidden">
+                {exp.image && (
+                  <div className="w-full h-36 overflow-hidden">
+                    <img src={`/api/storage${exp.image}`} alt={exp.title} className="w-full h-full object-cover" />
+                  </div>
+                )}
                 <CardHeader>
                   <CardTitle className="text-lg">{exp.title}</CardTitle>
                   <CardDescription className="text-sm mt-2">{exp.description}</CardDescription>
