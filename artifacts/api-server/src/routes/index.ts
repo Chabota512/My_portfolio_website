@@ -5,6 +5,8 @@ import portfolioRouter from "./portfolio";
 import geminiRouter from "./gemini";
 import adminRouter from "./admin";
 import analyticsRouter from "./analytics";
+import storageRouter from "./storage";
+import certificatesRouter from "./certificates";
 
 const router: IRouter = Router();
 
@@ -14,5 +16,7 @@ router.use(portfolioRouter);
 router.use(geminiRouter);
 router.use(adminRouter);
 router.use(analyticsRouter);
+router.use(storageRouter);
+router.use(certificatesRouter);
 
 export default router;

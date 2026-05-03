@@ -8,6 +8,8 @@
 
 export * from "./analyzeProjectBody";
 export * from "./authUser";
+export * from "./certificate";
+export * from "./createCertificateBody";
 export * from "./createGeminiConversationBody";
 export * from "./exchangeMobileAuthorizationCodeBody";
 export * from "./exchangeMobileAuthorizationCodeResponse";
@@ -23,6 +25,9 @@ export * from "./logoutMobileSessionResponse";
 export * from "./portfolioContentMap";
 export * from "./projectAnalysis";
 export * from "./projectAnalysisScore";
+export * from "./requestUploadUrlBody";
+export * from "./requestUploadUrlResponse";
+export * from "./requestUploadUrlResponseMetadata";
 export * from "./sendGeminiMessageBody";
 export * from "./updatePortfolioContentBody";
 export * from "./updatePortfolioContentBodyData";

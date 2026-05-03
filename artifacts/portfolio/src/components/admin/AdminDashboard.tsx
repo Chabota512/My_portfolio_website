@@ -4,16 +4,18 @@ import { Button } from "@/components/ui/button";
 import { ContentEditor } from "@/components/admin/ContentEditor";
 import { PortfolioAnalyzer } from "@/components/admin/PortfolioAnalyzer";
 import { UserAnalytics } from "@/components/admin/UserAnalytics";
-import { LogOut, FileText, Sparkles, BarChart2 } from "lucide-react";
+import { CertificatesManager } from "@/components/admin/CertificatesManager";
+import { LogOut, FileText, Sparkles, BarChart2, Award } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-type Tab = "content" | "analyzer" | "analytics";
+type Tab = "content" | "analyzer" | "analytics" | "certificates";
 
 const TABS: { id: Tab; label: string; icon: React.ElementType; mobileLabel: string }[] = [
-  { id: "content",   label: "Content Editor",      icon: FileText,   mobileLabel: "Content"  },
-  { id: "analyzer",  label: "Portfolio Analyzer",  icon: Sparkles,   mobileLabel: "Analyzer" },
-  { id: "analytics", label: "User Analytics",      icon: BarChart2,  mobileLabel: "Analytics"},
+  { id: "content",      label: "Content Editor",      icon: FileText,   mobileLabel: "Content"  },
+  { id: "analyzer",     label: "Portfolio Analyzer",  icon: Sparkles,   mobileLabel: "Analyzer" },
+  { id: "analytics",    label: "User Analytics",      icon: BarChart2,  mobileLabel: "Analytics"},
+  { id: "certificates", label: "Certificates",        icon: Award,      mobileLabel: "Certs"    },
 ];
 
 export function AdminDashboard() {
@@ -76,9 +78,10 @@ export function AdminDashboard() {
             transition={{ duration: 0.18 }}
             className="h-full"
           >
-            {activeTab === "content"   && <ContentEditor />}
-            {activeTab === "analyzer"  && <PortfolioAnalyzer />}
-            {activeTab === "analytics" && <UserAnalytics />}
+            {activeTab === "content"      && <ContentEditor />}
+            {activeTab === "analyzer"     && <PortfolioAnalyzer />}
+            {activeTab === "analytics"    && <UserAnalytics />}
+            {activeTab === "certificates" && <CertificatesManager />}
           </motion.div>
         </AnimatePresence>
       </main>

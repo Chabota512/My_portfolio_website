@@ -115,3 +115,35 @@ export interface UpdatePortfolioContentBody {
 export interface GeminiError {
   error: string;
 }
+
+export interface RequestUploadUrlBody {
+  name: string;
+  size: number;
+  contentType: string;
+}
+
+export type RequestUploadUrlResponseMetadata = { [key: string]: unknown };
+
+export interface RequestUploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
+  metadata: RequestUploadUrlResponseMetadata;
+}
+
+export interface Certificate {
+  id: number;
+  title: string;
+  issuer: string;
+  issuedDate?: string | null;
+  objectPath: string;
+  fileType: string;
+  createdAt: string;
+}
+
+export interface CreateCertificateBody {
+  title: string;
+  issuer: string;
+  issuedDate?: string | null;
+  objectPath: string;
+  fileType: string;
+}

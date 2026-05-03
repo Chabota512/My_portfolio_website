@@ -514,3 +514,78 @@ components:
           type: string
       required:
         - error
+
+    RequestUploadUrlBody:
+      type: object
+      properties:
+        name:
+          type: string
+        size:
+          type: number
+        contentType:
+          type: string
+      required:
+        - name
+        - size
+        - contentType
+
+    RequestUploadUrlResponse:
+      type: object
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+      required:
+        - uploadURL
+        - objectPath
+        - metadata
+
+    Certificate:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        issuer:
+          type: string
+        issuedDate:
+          type: string
+          nullable: true
+        objectPath:
+          type: string
+        fileType:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - issuer
+        - objectPath
+        - fileType
+        - createdAt
+
+    CreateCertificateBody:
+      type: object
+      properties:
+        title:
+          type: string
+        issuer:
+          type: string
+        issuedDate:
+          type: string
+          nullable: true
+        objectPath:
+          type: string
+        fileType:
+          type: string
+      required:
+        - title
+        - issuer
+        - objectPath
+        - fileType

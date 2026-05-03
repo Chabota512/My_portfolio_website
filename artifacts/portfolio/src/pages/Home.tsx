@@ -6,6 +6,7 @@ import { Explorations } from "@/components/sections/Explorations";
 import { Skills } from "@/components/sections/Skills";
 import { Achievements } from "@/components/sections/Achievements";
 import { About } from "@/components/sections/About";
+import { Certificates } from "@/components/sections/Certificates";
 import { Contact } from "@/components/sections/Contact";
 import { useAnalytics } from "@/hooks/useAnalytics";
 
@@ -29,6 +30,7 @@ export default function Home() {
         <Skills />
         <Achievements />
         <About />
+        <Certificates />
       </main>
 
       <Contact />
