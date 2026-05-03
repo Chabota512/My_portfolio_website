@@ -21,7 +21,6 @@ export default function Navbar() {
     { name: "About", href: "#about" },
     { name: "Expertise", href: "#expertise" },
     { name: "Projects", href: "#projects" },
-    { name: "Analyzer", href: "#analyzer" },
     { name: "Contact", href: "#contact" },
   ];
 
