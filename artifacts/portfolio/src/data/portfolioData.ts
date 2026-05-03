@@ -180,7 +180,7 @@ export const portfolioData = {
   contact: {
     email: "mwendachabota0@gmail.com",
     linkedin: "https://www.linkedin.com/in/chabota-mwenda-41a6b82a6",
-    github: "https://github.com/chabotamwenda",
+    github: "https://github.com/Chabota512",
     phone: "+260 965 335 385",
     whatsapp: "+260965335385",
     location: "Kitwe, Zambia",

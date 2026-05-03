@@ -103,8 +103,8 @@ export function Contact() {
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1">GitHub</p>
-                <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors">
-                  github.com/chabotamwenda
+                <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors break-all">
+                  {github?.replace("https://", "")}
                 </p>
               </div>
             </a>

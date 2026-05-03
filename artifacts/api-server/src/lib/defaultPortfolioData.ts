@@ -180,7 +180,7 @@ export const portfolioData: Record<string, unknown> = {
   contact: {
     email: "mwendachabota0@gmail.com",
     linkedin: "https://www.linkedin.com/in/chabota-mwenda-41a6b82a6",
-    github: "https://github.com/chabotamwenda",
+    github: "https://github.com/Chabota512",
     message: "Open to internship and graduate opportunities in mining, industrial automation, and mechatronics.",
   },
 };
